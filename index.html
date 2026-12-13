@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blox Fruits — Collection Tracker</title>
+<style>
+:root{--bg:#090b10;--panel:#111620;--panel2:#171f2c;--line:#263244;--text:#edf2fa;--muted:#9ba9bc;--red:#dc3348;--green:#48c78e;--gold:#e4b95f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172031 0,#090b10 58%);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 20px 20px;max-width:1200px;margin:auto}h1{font-size:clamp(27px,5vw,42px);margin:0;letter-spacing:-1.2px}header p{color:var(--muted);margin:7px 0 0}
+.wrap{max-width:1200px;margin:auto;padding:0 20px 40px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 20px}
+.stat,.toolbar,.content,.tabbar{background:rgba(17,22,32,.94);border:1px solid var(--line);border-radius:15px}
+.stat{padding:14px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.tabbar{display:flex;gap:8px;padding:8px;overflow:auto;margin-bottom:14px;position:sticky;top:6px;z-index:5;backdrop-filter:blur(12px)}
+.tab{border:0;background:transparent;color:var(--muted);padding:10px 15px;border-radius:10px;white-space:nowrap;font-weight:700;cursor:pointer}
+.tab.active{background:var(--red);color:white}
+.toolbar{padding:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input,select{background:#0b1018;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+#search{flex:1;min-width:180px}.toolbar button,.smallbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 12px;border-radius:9px;cursor:pointer}
+.content{padding:16px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 12px}.sectionhead h2{font-size:20px;margin:0}.hint{color:var(--muted);font-size:12px}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:#0d131d;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:11px;align-items:flex-start}
+.item input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;margin:2px 0 0;flex:0 0 auto}
+.item-main{min-width:0;flex:1}.item-title{font-weight:750}.item.done .item-title{text-decoration:line-through;color:#92a39f}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}.tag{font-size:10px;border:1px solid #344256;color:#bdc9d9;padding:2px 7px;border-radius:20px}
+.req{font-size:12px;color:#b3bfd0}.group{margin:22px 0}.empty{padding:30px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin:16px 2px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.items{grid-template-columns:1fr}.tabbar{top:3px}.wrap{padding:0 12px 30px}header{padding:22px 14px 15px}}
+</style>
+</head>
+<body>
+<header><h1>BLOX FRUITS <span style="color:var(--red)">/</span> COLLECTION</h1><p>Your collection. Your progress. Every unlock tracked in one place.</p></header>
+<div class="wrap">
+ <div class="stats">
+  <div class="stat"><b id="total">0</b><span>TRACKABLE ITEMS</span></div>
+  <div class="stat"><b id="owned">0</b><span>COLLECTED</span></div>
+  <div class="stat"><b id="remaining">0</b><span>REMAINING</span></div>
+  <div class="stat"><b id="percent">0%</b><span>COMPLETION</span></div>
+ </div>
+ <nav class="tabbar" id="tabs">
+  <button class="tab active" data-tab="fruits">Blox Fruits</button>
+  <button class="tab" data-tab="swords">Swords</button>
+  <button class="tab" data-tab="guns">Guns</button>
+  <button class="tab" data-tab="accessories">Accessories</button>
+  <button class="tab" data-tab="titles">Titles</button>
+ </nav>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="Search items or requirements…">
+  <select id="rarity"><option value="">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Legendary</option><option>Mythical</option><option>Unranked</option></select>
+  <select id="status"><option value="">All progress</option><option value="owned">Collected</option><option value="missing">Not collected</option></select>
+  <button id="reset">Reset checks</button>
+ </div>
+ <main class="content">
+  <div class="sectionhead"><div><h2 id="heading">Blox Fruits</h2><div class="hint" id="subheading">Check off each fruit as you obtain it.</div></div><span class="hint" id="tabcount"></span></div>
+  <div id="list"></div>
+ </main>
+ <footer>Progress is saved automatically in this browser on this device. Requirements can change after game updates. Verify uncertain or update-sensitive conditions in-game before relying on them.</footer>
+</div>
+<script>
+const data = {
+fruits:[
+["Rocket","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Spin","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Blade","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Spring","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Bomb","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Smoke","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Spike","Common","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Flame","Uncommon","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Falcon / Eagle","Uncommon","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Ice","Uncommon","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Sand","Uncommon","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Dark","Uncommon","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Diamond","Uncommon","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Light","Rare","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Rubber","Rare","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Barrier / Ghost","Rare","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Magma","Rare","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Quake","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Buddha","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Love","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Spider","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Sound","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Phoenix","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Portal","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Rumble / Lightning","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Pain / Creation","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Blizzard","Legendary","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Gravity","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Mammoth","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["T-Rex","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Dough","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Shadow","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Venom","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Control","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Spirit","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Dragon","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Leopard / Tiger","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Kitsune","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Gas","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Yeti","Mythical","Purchase from the Blox Fruit Dealer or obtain through stock, gacha, or trading."],
+["Creation","Mythical","Check current in-game fruit catalog; availability and naming may change."],
+["Lightning","Legendary","Check current in-game fruit catalog; availability and naming may change."]
+],
+swords:[
+["Cutlass","Common","Starter sword purchase from the Sword Dealer."],["Katana","Common","Purchase from the Sword Dealer."],["Dual Katana","Uncommon","Purchase from the Sword Dealer."],["Iron Mace","Uncommon","Purchase from the Sword Dealer."],["Triple Katana","Uncommon","Purchase from the Sword Dealer."],["Pipe","Uncommon","Purchase from the Sword Dealer."],["Dual-Headed Blade","Rare","Purchase from the Sword Dealer."],["Soul Cane","Rare","Purchase from the Living Skeleton in Magma Village."],["Bisento","Legendary","Purchase from the Advanced Weapon Dealer."],["Saber","Legendary","Complete the Saber Expert puzzle and defeat Saber Expert."],["Pole (1st Form)","Legendary","Defeat Thunder God in the First Sea."],["Shisui","Legendary","Obtain from the Legendary Sword Dealer."],["Saddi","Legendary","Obtain from the Legendary Sword Dealer."],["Wando","Legendary","Obtain from the Legendary Sword Dealer."],["True Triple Katana","Mythical","Meet the required mastery and purchase requirements for the three legendary swords."],["Rengoku","Legendary","Obtain the Hidden Key and open the hidden chest in Ice Castle."],["Midnight Blade","Legendary","Purchase from El Admin in the Second Sea."],["Yama","Legendary","Complete the required Elite Hunter/Player Hunter progress and retrieve it from Hydra Island."],["Tushita","Legendary","Complete the Tushita puzzle and defeat Longma."],["Cursed Dual Katana","Mythical","Complete the Yama and Tushita mastery and scroll trials."],["Buddy Sword","Legendary","Defeat Cake Queen."],["Canvander","Legendary","Defeat Beautiful Pirate."],["Dark Blade","Mythical","Premium purchase or eligible gamepass gift/trade routes."],["Hallow Scythe","Mythical","Rare drop from Soul Reaper."],["Pole (2nd Form)","Legendary","Upgrade Pole (1st Form) through the required Rumble mastery and raid progression."],["Dragon Trident","Rare","Defeat Tide Keeper."],["Koko","Legendary","Defeat Order."],["Longsword","Rare","Complete the Colosseum questline."],["Twin Hooks","Legendary","Defeat Captain Elephant."],["Jitte","Rare","Defeat Smoke Admiral."],["Shark Anchor","Legendary","Craft through the Shark Hunter NPC using the required materials and Monster Magnet."],["Fox Lamp","Legendary","Obtain through the Kitsune Shrine event."],["Dragonheart","Legendary","Craft through the Dragon Dojo progression."],["Dragonstorm","Legendary","Craft through the Dragon Dojo progression."]
+],
+guns:[
+["Slingshot","Common","Purchase from the Gun Dealer."],["Musket","Common","Purchase from the Gun Dealer."],["Flintlock","Uncommon","Purchase from the Gun Dealer."],["Refined Slingshot","Uncommon","Purchase from the Gun Dealer."],["Cannon","Uncommon","Purchase from the Gun Dealer."],["Kabucha","Legendary","Obtain from the Usoapp NPC in the Second Sea."],["Bizarre Rifle","Rare","Rare drop from the Living Zombie."],["Magma Blaster","Rare","Defeat Magma Admiral."],["Serpent Bow","Legendary","Defeat Island Empress."],["Acidum Rifle","Rare","Defeat Factory Staff."],["Soul Guitar","Mythical","Complete the Soul Guitar puzzle and crafting requirements."],["The Vorpal Sword","Mythical","Check current in-game gun catalog; title/category may be update-dependent."]
+],
+accessories:[
+["Black Cape","Uncommon","Purchase from the Ability Teacher in the First Sea."],["Coat","Uncommon","Defeat Vice Admiral."],["Pink Coat","Uncommon","Defeat Swan."],["Tomoe Ring","Rare","Purchase from Yoshi in the Upper Skylands."],["Usoap's Hat","Rare","Meet the required level and mastery conditions, then purchase from Usoap."],["Marine Cap","Uncommon","Obtain from a Marine-themed reward source."],["Swordsman Hat","Rare","Obtain from the Military Detective questline."],["Cool Shades","Rare","Defeat Cyborg."],["Dark Coat","Legendary","Rare drop from Darkbeard."],["Ghoul Mask","Rare","Purchase from El Perro for Ectoplasm."],["Swan Glasses","Legendary","Defeat Don Swan."],["Pilot Helmet","Legendary","Defeat Stone."],["Pale Scarf","Legendary","Obtain from eligible Third Sea boss drops."],["Valkyrie Helm","Legendary","Defeat Soul Reaper."],["Hunter Cape (Black)","Rare","Obtain from Elite Pirate rewards."],["Hunter Cape (Green)","Rare","Obtain from Elite Pirate rewards."],["Hunter Cape (Red)","Rare","Obtain from Elite Pirate rewards."],["Leviathan Shield","Legendary","Craft with the Shark Hunter using Leviathan materials."],["Leviathan Crown","Legendary","Rare drop from Leviathan."],["Fuchsia Coat","Legendary","Obtain from a limited/event reward source; verify current availability."],["Holy Crown","Legendary","Obtain from Cursed Captain."],["Kitsune Mask","Legendary","Obtain through Kitsune Shrine event rewards."],["Kitsune Ribbon","Legendary","Obtain through Kitsune Shrine event rewards."],["Terror Jaw","Legendary","Craft through the Shark Hunter using Terror Shark materials."],["Terrorbringer","Legendary","Obtain through Terror Shark-related progression."],["Shark Tooth Necklace","Rare","Craft through the Shark Hunter using required materials."],["Monster Magnet","Unranked","Craft through the Shark Hunter using required materials."],["Bear Ears","Rare","Purchase from the Ability Teacher."],["Black Spikey Coat","Legendary","Defeat Darkbeard."],["Ghoul Mask","Rare","Purchase from El Perro for Ectoplasm."]
+],
+titles:[
+["The Unleashed","Race title","Unlock Human V2."],["Unmatched Speed","Race title","Unlock Rabbit V2."],["Sea Monster","Race title","Unlock Shark V2."],["Sacred Warrior","Race title","Unlock Angel V2."],["The Ghoul","Race title","Unlock Ghoul V2."],["The Cyborg","Race title","Unlock Cyborg V2."],["Full Power","Race title","Unlock Human V3."],["Godspeed","Race title","Unlock Rabbit V3."],["Warrior of the Sea","Race title","Unlock Shark V3."],["Hell Hound","Race title","Unlock Ghoul V3."],["The Explorer","Level","Reach the level threshold shown by the title NPC."],["The Adventurer","Level","Reach the level threshold shown by the title NPC."],["The Mercenary","Level","Reach the level threshold shown by the title NPC."],["The Viking","Level","Reach the level threshold shown by the title NPC."],["The Pioneer","Level","Reach the level threshold shown by the title NPC."],["The Conqueror","Achievement","Complete a qualifying raid."],["Beast Hunter","Achievement","Defeat a Sea Beast."],["The Rich","Beli","Reach the required Beli amount."],["Unlimited Money","Beli","Reach the required Beli amount."],["The Richest in the World","Beli","Reach the required Beli amount."],["The Cursed One","Achievement","Defeat Darkbeard."],["Beyond Death","Achievement","Defeat Order."],["The Slayer","Achievement","Earn the associated PvP/kill achievement."],["Demon","Achievement","Unlock the associated achievement."]
+]
+};
+const names={fruits:"Blox Fruits",swords:"Swords",guns:"Guns",accessories:"Accessories",titles:"Titles"};
+let active="fruits", checks=JSON.parse(localStorage.getItem("bfct-checks")||"{}");
+const el=id=>document.getElementById(id);
+function render(){
+ const q=el("search").value.toLowerCase(), rarity=el("rarity").value, status=el("status").value;
+ const rows=data[active].filter(x=>(x[0]+" "+x[1]+" "+x[2]).toLowerCase().includes(q)&&(!rarity||x[1]===rarity)&&(!status||(status==="owned"?checks[active+"|"+x[0]]:!checks[active+"|"+x[0]])));
+ el("heading").textContent=names[active];el("subheading").textContent=`Track your ${names[active].toLowerCase()} and their unlock requirements.`;el("tabcount").textContent=`${rows.length} shown`;
+ const groups={};rows.forEach(x=>(groups[x[1]]??=[]).push(x));
+ el("list").innerHTML=Object.entries(groups).map(([g,items])=>`<section class="group"><div class="sectionhead"><h2>${g}</h2><span class="hint">${items.filter(x=>checks[active+"|"+x[0]]).length}/${items.length}</span></div><div class="items">${items.map(x=>{let key=active+"|"+x[0],done=!!checks[key];return `<label class="item ${done?"done":""}"><input type="checkbox" data-key="${encodeURIComponent(key)}" ${done?"checked":""}><span class="item-main"><span class="item-title">${x[0]}</span><span class="meta"><span class="tag">${x[1]}</span></span><span class="req">${x[2]}</span></span></label>`}).join("")}</div></section>`).join("")||'<div class="empty">No matching items.</div>';
+ el("list").querySelectorAll("input").forEach(cb=>cb.addEventListener("change",()=>{let key=decodeURIComponent(cb.dataset.key);checks[key]=cb.checked;localStorage.setItem("bfct-checks",JSON.stringify(checks));renderStats();render()}));
+ renderStats();
+}
+function renderStats(){let all=Object.entries(data).flatMap(([tab,items])=>items.map(x=>tab+"|"+x[0]));let owned=all.filter(k=>checks[k]).length;el("total").textContent=all.length;el("owned").textContent=owned;el("remaining").textContent=all.length-owned;el("percent").textContent=Math.round(owned/all.length*100)+"%";}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));el("rarity").value="";el("status").value="";render()}));
+["search","rarity","status"].forEach(id=>el(id).addEventListener(id==="search"?"input":"change",render));
+el("reset").addEventListener("click",()=>{if(confirm("Clear every checkbox in this tracker?")){checks={};localStorage.removeItem("bfct-checks");render()}});
+render();
+</script>
+</body></html>
